@@ -4,6 +4,7 @@ import sys
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 
+from . import __version__
 from .backend import make_backend
 from .config import VaultNotConfigured, vault_dir
 from .estate import EstateRegistryError, load_estate_scope
@@ -65,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="eno", description="vault intelligence")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--vault", help="vault path (default: $ENO_VAULT_DIR; required if unset)")
     p.add_argument("--service", help="service URL (default: $ENO_SERVICE_URL)")
     p.add_argument("--json", action="store_true", help="emit JSON instead of human text")

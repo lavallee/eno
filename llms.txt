@@ -1,0 +1,49 @@
+# eno
+
+> Structural intelligence and gardening for an Obsidian/Markdown vault — CLI (`eno`), MCP stdio server (`eno-mcp`), and local HTTP service (`eno-service`). Light, local-first core with zero LLM dependencies.
+
+## Install
+
+- Core CLI + library: `pip install enowiki` (distribution name is `enowiki`; CLI and Python import are `eno`)
+- Optional LLM extra (`fold`, `tiling`): `pip install "enowiki[llm]"`
+- MCP server for coding agents: `pip install eno-mcp`
+- HTTP service: `pip install eno-service`
+- Requires Python 3.12+.
+
+## Quickstart (bundled demo vault)
+
+```bash
+eno --vault examples/demo-vault index
+eno --vault examples/demo-vault hygiene
+eno --vault examples/demo-vault orphans --min-words 200
+eno --vault examples/demo-vault frontier
+eno --vault examples/demo-vault search recall
+```
+
+## Configuration
+
+- Vault path: `--vault PATH` or `$ENO_VAULT_DIR` (required; never guessed)
+- Index directory: `<vault>/.eno/` or `$ENO_DIR`
+- Shared HTTP backend: `--service URL` or `$ENO_SERVICE_URL`
+- Read-only MCP mode: `ENO_READ_ONLY=1`
+
+## Core CLI Subcommands
+
+- `eno --version` — print version
+- `eno index [--full] [--flip-registry PATH] [--include-root PATH]` — build SQLite index
+- `eno search QUERY [--kind title|text|tag] [--limit N]` — excerpt-first search
+- `eno note PATH [--no-excerpt]` — frontmatter, headings, excerpt
+- `eno neighbors PATH` — backlinks and outbound links
+- `eno orphans | stubs | stale | broken-links | hygiene | trust | garden` — vault health & gardening
+- `eno frontier | hot` — active outward-reaching and session-start notes
+- `eno create-note | append-to-note` — provenance-tracked writes
+- `eno fold | tiling` — LLM-assisted rollups and semantic dedup (`enowiki[llm]`)
+
+## Docs & Packages
+
+- Website: https://lavallee.github.io/eno/how-it-works.html
+- Core package: `packages/eno/`
+- MCP server & agent setup: `packages/eno-mcp/README.md`
+- HTTP service: `packages/eno-service/README.md`
+- Shared notes workflow: `docs/shared-notes.md`
+- Demo vault: `examples/demo-vault/`

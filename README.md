@@ -92,6 +92,16 @@ writes remain with each owning repo's Flip workflow.
   is local-first (ollama) by default; vault prose never has to leave your
   machine.
 
+## Non-goals
+
+- **Not a note editor or Obsidian replacement.** eno reads and gardens markdown
+  vaults on disk; you keep writing in Obsidian or your editor of choice.
+- **Not a vector-DB-first RAG engine.** The core uses deterministic SQLite +
+  wikilink graph indexing with zero model dependencies; embeddings live strictly
+  behind the optional `enowiki[llm]` extra.
+- **Not an autonomous vault mutator.** Gardening and dedup surface proposals
+  for human review — eno never auto-merges or auto-deletes notes.
+
 ## Four surfaces, one index
 
 | Package | What it is | Install |
@@ -169,7 +179,7 @@ which directory that is. The index lives at `<vault>/.eno/` (override with
 - **[MCP setup](packages/eno-mcp/README.md)** — wiring eno into a coding agent.
 - **[Shared notes](docs/shared-notes.md)** — a person and agent working together in a vault note.
 - **[CONTRIBUTING](CONTRIBUTING.md)** · **[CHANGELOG](CHANGELOG.md)** ·
-  **[RELEASING](RELEASING.md)**.
+  **[RELEASING](RELEASING.md)** · **[llms.txt](llms.txt)**.
 
 ## Status
 

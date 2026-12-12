@@ -7,9 +7,27 @@ description = "eno — vault indexing, parsing, and query primitives"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
+authors = [{ name = "Marc Lavallee" }]
+keywords = ["obsidian", "markdown", "knowledge-graph", "pkm", "cli", "local-first"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
 dependencies = [
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://lavallee.github.io/eno/"
+Documentation = "https://lavallee.github.io/eno/how-it-works.html"
+Repository = "https://github.com/lavallee/eno"
+Issues = "https://github.com/lavallee/eno/issues"
+Changelog = "https://github.com/lavallee/eno/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # LLM-driven features (fold, tiling) route through somm, which owns provider
