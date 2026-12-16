@@ -1,11 +1,13 @@
 import argparse
 import json
+import os
 import sys
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 
 from . import __version__
 from .backend import make_backend
+from .client import ClientError
 from .config import VaultNotConfigured, vault_dir
 from .estate import EstateRegistryError, load_estate_scope
 from .indexer import index_vault
@@ -34,7 +36,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "service":
             return _cmd_service(args)
 
-        backend = make_backend(vault=vault_dir(args.vault), service_url=args.service)
+        service_url = args.service or os.environ.get("ENO_SERVICE_URL")
+        vault = None if service_url else vault_dir(args.vault)
+        backend = make_backend(vault=vault, service_url=service_url)
 
         dispatch = {
             "search": _cmd_search,
@@ -62,6 +66,9 @@ def main(argv: list[str] | None = None) -> int:
     except VaultNotConfigured as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    except ClientError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -766,17 +773,14 @@ def _read_input(arg_value: str | None) -> str:
 
 def _cmd_create_note(backend, args) -> int:
     body = _read_input(args.body)
-    frontmatter = None
-    if args.title:
-        frontmatter = {"title": args.title, "origin": "llm"}
-        if args.author:
-            frontmatter["author"] = f"[[{args.author}]]"
+    frontmatter = {"title": args.title} if args.title else None
+    author = args.author or os.environ.get("ENO_AGENT_NAME") or None
     result = backend.create_note(
         args.path,
         body,
         frontmatter=frontmatter,
         overwrite=args.overwrite,
-        author=args.author,
+        author=author,
     )
     _emit(args, result)
     return 0 if result.ok else 1

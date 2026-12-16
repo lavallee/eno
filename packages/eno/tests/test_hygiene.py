@@ -278,3 +278,46 @@ def test_apply_all_isolates_failures(tmp_path: Path):
     results = apply_all(tmp_path, proposals)
     assert results[0].ok and results[0].applied == {"origin": "human"}
     assert not results[1].ok
+
+
+def test_apply_rejects_path_traversal_and_system_dirs(tmp_path: Path):
+    vault = tmp_path / "vault"
+    vault.mkdir()
+
+    outside = tmp_path / "escape.md"
+    outside_original = "# Outside\n\ndo not touch\n"
+    outside.write_text(outside_original)
+
+    git_dir = vault / ".git"
+    git_dir.mkdir()
+    git_config = git_dir / "config"
+    git_original = "[core]\n\trepositoryformatversion = 0\n"
+    git_config.write_text(git_original)
+
+    obsidian_dir = vault / ".obsidian"
+    obsidian_dir.mkdir()
+    obsidian_cfg = obsidian_dir / "app.json"
+    obsidian_original = "{}\n"
+    obsidian_cfg.write_text(obsidian_original)
+
+    symlink_escape = vault / "sneaky.md"
+    symlink_escape.symlink_to(outside)
+
+    cases = [
+        "../escape.md",
+        "/etc/hosts",
+        str(outside),
+        ".git/config",
+        ".obsidian/app.json",
+        "sneaky.md",
+    ]
+    for bad_path in cases:
+        res = apply_proposal(
+            vault, Proposal(path=bad_path, add={"origin": "llm"})
+        )
+        assert res.ok is False, f"expected rejection for {bad_path!r}"
+        assert res.error and "invalid path" in res.error
+
+    assert outside.read_text() == outside_original
+    assert git_config.read_text() == git_original
+    assert obsidian_cfg.read_text() == obsidian_original

@@ -113,6 +113,63 @@ def test_create_note_with_explicit_frontmatter(tmp_path: Path):
     assert fm["title"] == "Custom"
     assert fm["type"] == "research"
     assert fm["stage"] == "draft"
+    assert fm["origin"] == "llm"
+    assert "created" in fm
+    assert "updated" in fm
+
+
+def test_create_note_partial_frontmatter_preserves_created_and_env_author(
+    tmp_path: Path, monkeypatch
+):
+    monkeypatch.setenv("ENO_AGENT_NAME", "Weaver")
+    res = create_note(
+        tmp_path,
+        "Partial.md",
+        "body",
+        frontmatter={"title": "T"},
+    )
+    assert res.ok
+    raw = (tmp_path / "Partial.md").read_text()
+    fm = yaml.safe_load(raw[4 : raw.index("\n---\n", 4)])
+    assert fm["title"] == "T"
+    assert fm["origin"] == "llm"
+    assert "created" in fm
+    assert "updated" in fm
+    assert fm["author"] == "[[Weaver]]"
+
+
+def test_open_index_sets_wal_pragmas_and_closes_on_error(tmp_path: Path, monkeypatch):
+    import sqlite3
+
+    import pytest
+    from eno import db as db_mod
+
+    db_path = tmp_path / "index.db"
+    conn = db_mod.open_index(db_path)
+    try:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
+        # synchronous = NORMAL is 1 in SQLite
+        assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
+        assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 5000
+        assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+    finally:
+        conn.close()
+
+    closed = False
+
+    class _FailingConn:
+        def execute(self, sql: str):
+            if "busy_timeout" in sql:
+                raise sqlite3.OperationalError("simulated pragma failure")
+
+        def close(self) -> None:
+            nonlocal closed
+            closed = True
+
+    monkeypatch.setattr(db_mod.sqlite3, "connect", lambda _: _FailingConn())
+    with pytest.raises(sqlite3.OperationalError, match="simulated pragma failure"):
+        db_mod.open_index(tmp_path / "fail.db")
+    assert closed is True
 
 
 # ---- append_to_note ------------------------------------------------------
