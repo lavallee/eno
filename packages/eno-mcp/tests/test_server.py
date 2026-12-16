@@ -8,7 +8,7 @@ def test_build_server_has_eno_name():
     assert server.name == "eno"
 
 
-def test_build_server_registers_all_nine_tools():
+def test_build_server_registers_all_seventeen_tools():
     server = build_server()
     # FastMCP exposes registered tools via list_tools (async) or its internal
     # registry. We grab the internal names regardless of API shape.
@@ -23,12 +23,17 @@ def test_build_server_registers_all_nine_tools():
         "eno_broken_links",
         "eno_concepts",
         "eno_drift",
+        "eno_frontier",
+        "eno_hot",
+        "eno_tiling",
         "eno_hygiene",
+        "eno_trust",
         "eno_create_note",
         "eno_append_to_note",
         "eno_health",
     }
-    assert expected.issubset(names), f"missing: {expected - names}"
+    assert len(expected) == 17
+    assert names == expected, f"missing: {expected - names}, extra: {names - expected}"
 
 
 def _registered_tool_names(server) -> set[str]:

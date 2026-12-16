@@ -32,6 +32,7 @@ Read:
 - `eno_drift` — drift candidates (almost-matches, real bugs)
 - `eno_tiling` — body-content semantic dedup (needs the core's `enowiki[llm]` extra)
 - `eno_hygiene` — frontmatter contract violations
+- `eno_trust` — advisory OKF trust/currency review candidates (`stale_after`, missing provenance, changed since verified)
 - `eno_health` — diagnostic
 
 Write:

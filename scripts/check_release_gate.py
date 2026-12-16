@@ -18,14 +18,19 @@ ROOT = Path(__file__).resolve().parent.parent
 # (label, file, regex capturing the version in group 1)
 PYPROJECT_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
 INIT_RE = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
+ENOWIKI_PIN_RE = re.compile(r'"enowiki==([^"]+)"')
+DOCS_BADGE_RE = re.compile(r'<span\s+class="mark-sub">\s*/\s*v([^<\s]+)\s*</span>')
 
 SOURCES: list[tuple[str, Path, re.Pattern[str]]] = [
     ("eno/pyproject", ROOT / "packages/eno/pyproject.toml", PYPROJECT_RE),
     ("eno/__init__", ROOT / "packages/eno/src/eno/__init__.py", INIT_RE),
     ("eno-mcp/pyproject", ROOT / "packages/eno-mcp/pyproject.toml", PYPROJECT_RE),
+    ("eno-mcp/enowiki-pin", ROOT / "packages/eno-mcp/pyproject.toml", ENOWIKI_PIN_RE),
     ("eno-mcp/__init__", ROOT / "packages/eno-mcp/src/eno_mcp/__init__.py", INIT_RE),
     ("eno-service/pyproject", ROOT / "packages/eno-service/pyproject.toml", PYPROJECT_RE),
+    ("eno-service/enowiki-pin", ROOT / "packages/eno-service/pyproject.toml", ENOWIKI_PIN_RE),
     ("eno-service/__init__", ROOT / "packages/eno-service/src/eno_service/__init__.py", INIT_RE),
+    ("docs/index.html", ROOT / "docs/index.html", DOCS_BADGE_RE),
 ]
 
 

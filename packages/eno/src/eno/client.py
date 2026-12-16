@@ -1,10 +1,24 @@
 """Stdlib HTTP client for eno-service. Keeps the lib package httpx-free."""
 
+import ipaddress
 import json
 import urllib.error
 import urllib.parse
 import urllib.request
 from typing import Any
+
+
+def _should_bypass_proxy(url: str) -> bool:
+    """Bypass ambient HTTP(S)_PROXY for loopback and RFC 2606 `.invalid` hosts."""
+    host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").lower()
+    if not host:
+        return False
+    if host in ("localhost", "invalid") or host.endswith((".localhost", ".invalid")):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 class ClientError(Exception):
@@ -37,7 +51,12 @@ class EnoClient:
 
     def _send(self, req: urllib.request.Request) -> Any:
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            if _should_bypass_proxy(req.full_url):
+                opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                ctx = opener.open(req, timeout=self.timeout)
+            else:
+                ctx = urllib.request.urlopen(req, timeout=self.timeout)
+            with ctx as resp:
                 return json.load(resp)
         except urllib.error.HTTPError as e:
             try:

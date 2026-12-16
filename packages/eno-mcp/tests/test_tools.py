@@ -3,9 +3,12 @@ The MCP wire layer is not tested here — that's FastMCP's job. We test that eac
 tool returns the right shape on success and a clean error dict on failure."""
 
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
+from eno.client import EnoClient
 from eno.indexer import index_vault
 from eno_mcp import tools
 
@@ -210,6 +213,24 @@ def test_create_note_via_mcp(vault):
     assert "written by weaver" in raw
 
 
+def test_create_note_with_title_preserves_created_and_env_agent(vault, monkeypatch):
+    monkeypatch.setenv("ENO_AGENT_NAME", "Weaver")
+    out = tools.eno_create_note(
+        path="TitledNote.md",
+        body="titled body",
+        title="Custom Title",
+    )
+    assert out["ok"]
+    assert out["indexed"]
+    note = tools.eno_note("TitledNote.md")
+    assert note["title"] == "Custom Title"
+    fm = note["frontmatter"]
+    assert fm["origin"] == "llm"
+    assert fm["created"]
+    assert fm["updated"]
+    assert fm["author"] == "[[Weaver]]"
+
+
 def test_create_note_refuses_existing_via_mcp(vault):
     out = tools.eno_create_note(path="Alpha.md", body="x")
     assert not out["ok"]
@@ -276,10 +297,61 @@ def test_health_local_no_index(tmp_path: Path, monkeypatch):
 
 def test_health_service_mode_uses_service_url(monkeypatch):
     """When ENO_SERVICE_URL is set, eno_health pings the service."""
+    for var in (
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+    ):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("ENO_SERVICE_URL", "http://service.invalid:9999")
     out = tools.eno_health()
     assert "error" in out
     assert "unreachable" in out["error"]
+
+
+def test_eno_client_loopback_bypasses_hostile_proxy(monkeypatch):
+    """Loopback calls ignore ambient HTTP(S)_PROXY so local eno-serve works."""
+
+    class _HealthHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            payload = json.dumps({"ok": True, "mode": "service"}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, format, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _HealthHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for var in (
+            "HTTP_PROXY",
+            "HTTPS_PROXY",
+            "ALL_PROXY",
+            "http_proxy",
+            "https_proxy",
+            "all_proxy",
+        ):
+            monkeypatch.setenv(var, "http://127.0.0.1:1")
+        url = f"http://127.0.0.1:{port}"
+        assert EnoClient(url, timeout=3.0).get("/health") == {
+            "ok": True,
+            "mode": "service",
+        }
+        monkeypatch.setenv("ENO_SERVICE_URL", url)
+        assert tools.eno_health() == {"ok": True, "mode": "service"}
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2.0)
 
 
 # ---- OKF v0.2 consumer surface --------------------------------------------
@@ -340,3 +412,29 @@ def test_eno_broken_links_shows_dangling_markdown_edge(okf_vault, tmp_path: Path
     assert ("bundle/metric.md", "/gone.md") in [
         (link["src_path"], link["target_text"]) for link in out["links"]
     ]
+
+
+def test_eno_trust_returns_candidates_on_okf_vault(okf_vault, tmp_path: Path):
+    (tmp_path / "bundle" / "stale_claim.md").write_text(
+        "---\n"
+        "type: Claim\n"
+        "stale_after: '2020-01-01'\n"
+        "---\n"
+        "# Stale claim\n\nUnbacked and expired.\n"
+    )
+    index_vault(tmp_path)
+    out = tools.eno_trust()
+    assert out["counts"]["stale_after"] == 1
+    assert out["counts"]["missing_provenance"] == 1
+    checks = {(c["path"], c["check"]) for c in out["candidates"]}
+    assert ("bundle/stale_claim.md", "stale_after") in checks
+    assert ("bundle/stale_claim.md", "missing_provenance") in checks
+
+
+def test_eno_trust_empty_on_plain_vault(vault):
+    out = tools.eno_trust()
+    assert out["candidates"] == []
+    assert out["counts"]["total"] == 3
+    assert out["counts"]["stale_after"] == 0
+    assert out["counts"]["missing_provenance"] == 0
+    assert out["counts"]["changed_since_verified"] == 0
