@@ -4,7 +4,9 @@ not query semantics (those live in test_queries.py)."""
 from pathlib import Path
 
 import pytest
+from eno.config import index_path
 from eno.indexer import index_vault
+from eno_service import __version__
 from eno_service.server import create_app
 from fastapi.testclient import TestClient
 
@@ -32,6 +34,9 @@ def test_health(client: TestClient):
     assert r.status_code == 200
     body = r.json()
     assert body["ok"] is True
+    assert body["read_only"] is False
+    assert isinstance(body["version"], str)
+    assert body["version"] == __version__
 
 
 def test_search(client: TestClient):
@@ -329,3 +334,77 @@ def test_trust_endpoint_empty_on_a_plain_vault(client: TestClient):
     r = client.get("/trust")
     assert r.status_code == 200
     assert r.json()["candidates"] == []
+
+
+# ---- ENO_READ_ONLY=1 enforcement -------------------------------------------
+
+
+def test_read_only_blocks_all_mutating_endpoints_and_allows_reads(
+    vault: Path, client: TestClient, monkeypatch
+):
+    monkeypatch.setenv("ENO_READ_ONLY", "1")
+
+    beta_before = (vault / "Beta.md").read_text()
+    # Add an unindexed note on disk so we can prove POST /index does not index it.
+    (vault / "Unindexed.md").write_text("# Unindexed\n\nshould stay unindexed\n")
+    db_bytes_before = index_path(vault).read_bytes()
+
+    # Read endpoints remain 200 and /health reports read_only=True + version.
+    r_health = client.get("/health")
+    assert r_health.status_code == 200
+    health_body = r_health.json()
+    assert health_body["ok"] is True
+    assert health_body["read_only"] is True
+    assert isinstance(health_body["version"], str)
+    assert health_body["version"] == __version__
+
+    r_search = client.get("/search", params={"q": "alpha"})
+    assert r_search.status_code == 200
+    assert "Alpha.md" in [h["path"] for h in r_search.json()]
+
+    r_trust = client.get("/trust")
+    assert r_trust.status_code == 200
+
+    # All 4 mutating POST endpoints must return 403 and leave vault/index untouched.
+    r_index = client.post("/index")
+    assert r_index.status_code == 403
+    assert "read-only" in r_index.json()["detail"].lower()
+
+    r_hygiene = client.post(
+        "/hygiene/apply",
+        json={
+            "proposals": [
+                {
+                    "path": "Beta.md",
+                    "add": {"origin": "human"},
+                    "confidence": "medium",
+                    "reason": "test",
+                }
+            ],
+            "dry_run": False,
+        },
+    )
+    assert r_hygiene.status_code == 403
+    assert "read-only" in r_hygiene.json()["detail"].lower()
+
+    r_create = client.post(
+        "/note/create",
+        json={"path": "Blocked.md", "body": "must not be written"},
+    )
+    assert r_create.status_code == 403
+    assert "read-only" in r_create.json()["detail"].lower()
+
+    r_append = client.post(
+        "/note/append",
+        json={"path": "Beta.md", "content": "must not be appended"},
+    )
+    assert r_append.status_code == 403
+    assert "read-only" in r_append.json()["detail"].lower()
+
+    # Vault files and index database are completely untouched.
+    assert not (vault / "Blocked.md").exists()
+    assert (vault / "Beta.md").read_text() == beta_before
+    assert index_path(vault).read_bytes() == db_bytes_before
+    r_unindexed = client.get("/search", params={"q": "Unindexed"})
+    assert r_unindexed.status_code == 200
+    assert r_unindexed.json() == []

@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from dataclasses import asdict
 
 from eno import garden, hygiene, queries, writes
-from eno.config import index_path, vault_dir
+from eno.config import index_path, read_only, vault_dir
 from eno.db import open_index
 from eno.excerpt import excerpt as build_excerpt
 from eno.indexer import index_vault
@@ -30,12 +30,25 @@ def _db():
         conn.close()
 
 
+def _require_writable() -> None:
+    if read_only():
+        raise HTTPException(
+            status_code=403,
+            detail="vault is read-only (ENO_READ_ONLY=1)",
+        )
+
+
 def create_app() -> FastAPI:
     app = FastAPI(title="eno-service", version=__version__)
 
     @app.get("/health")
     def health():
-        return {"ok": True, "vault": str(vault_dir())}
+        return {
+            "ok": True,
+            "vault": str(vault_dir()),
+            "read_only": read_only(),
+            "version": __version__,
+        }
 
     @app.get("/search")
     def search(q: str, kind: str = "title", limit: int = 20):
@@ -170,6 +183,7 @@ def create_app() -> FastAPI:
 
     @app.post("/index")
     def index(full: bool = False):
+        _require_writable()
         stats = index_vault(vault_dir(), full=full)
         return asdict(stats)
 
@@ -196,6 +210,7 @@ def create_app() -> FastAPI:
 
     @app.post("/hygiene/apply")
     def hygiene_apply(body: ApplyBody):
+        _require_writable()
         proposals = [
             Proposal(
                 path=p.path, add=p.add, confidence=p.confidence, reason=p.reason
@@ -228,6 +243,7 @@ def create_app() -> FastAPI:
 
     @app.post("/note/create")
     def create_note_endpoint(body: CreateBody):
+        _require_writable()
         result = writes.create_note(
             vault_dir(),
             body.path,
@@ -248,6 +264,7 @@ def create_app() -> FastAPI:
 
     @app.post("/note/append")
     def append_to_note_endpoint(body: AppendBody):
+        _require_writable()
         result = writes.append_to_note(
             vault_dir(),
             body.path,
