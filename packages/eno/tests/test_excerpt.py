@@ -34,3 +34,20 @@ def test_excerpt_short_note_returns_full_text(tmp_path: Path):
     (tmp_path / "X.md").write_text("# Hi\n\nshort note here")
     out = excerpt(tmp_path, "X.md")
     assert out == "Hi\n\nshort note here"
+
+
+def test_excerpt_rejects_path_traversal_and_symlinks(tmp_path: Path):
+    vault = tmp_path / "vault"
+    vault.mkdir()
+
+    outside = tmp_path / "secret.md"
+    outside.write_text("# Secret\n\ntop secret outside vault")
+
+    symlink_escape = vault / "link.md"
+    symlink_escape.symlink_to(outside)
+
+    assert excerpt(vault, "../secret.md") == ""
+    assert excerpt(vault, str(outside)) == ""
+    assert excerpt(vault, "/etc/hosts") == ""
+    assert excerpt(vault, "link.md") == ""
+    assert excerpt(vault, "") == ""

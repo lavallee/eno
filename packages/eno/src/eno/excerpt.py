@@ -13,8 +13,14 @@ CODE_FENCE = re.compile(r"^\s*```")
 
 
 def excerpt(vault: Path, rel_path: str, *, max_chars: int = 400) -> str:
+    if not rel_path or Path(rel_path).is_absolute() or ".." in Path(rel_path).parts:
+        return ""
     try:
-        raw = (vault / rel_path).read_text(encoding="utf-8")
+        vault_root = vault.resolve()
+        full = (vault / rel_path).resolve()
+        if not full.is_relative_to(vault_root):
+            return ""
+        raw = full.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return ""
     _, body = _split_frontmatter(raw)

@@ -79,17 +79,13 @@ def create_note(
             error="note exists; pass overwrite=True or use append_to_note",
         )
 
-    fm = (
-        dict(frontmatter)
-        if frontmatter is not None
-        else _default_frontmatter(author=_resolve_author(author))
-    )
+    fm = _default_frontmatter(author=_resolve_author(author))
+    if frontmatter is not None:
+        fm.update(frontmatter)
     if "title" not in fm:
         fm["title"] = full.stem
     # Normalize to ensure we always have updated stamped if not provided
     fm.setdefault("updated", _today_iso())
-    if author and "author" not in fm:
-        fm["author"] = f"[[{author}]]"
 
     fm_yaml = yaml.safe_dump(
         fm,

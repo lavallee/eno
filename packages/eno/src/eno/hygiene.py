@@ -25,6 +25,7 @@ import yaml
 
 from .parser import FRONTMATTER_RE
 from .views import ApplyResult, Proposal, ProposalReport
+from .writes import _safe_vault_path
 
 DAILY_NOTE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 AGENT_HINT_RE = re.compile(
@@ -243,7 +244,13 @@ def parse_report(text: str) -> list[Proposal]:
 
 
 def apply_proposal(vault: Path, prop: Proposal, *, dry_run: bool = False) -> ApplyResult:
-    note_path = vault / prop.path
+    note_path = _safe_vault_path(vault, prop.path)
+    if note_path is None:
+        return ApplyResult(
+            path=prop.path,
+            ok=False,
+            error="invalid path (escapes vault or lands in a system dir)",
+        )
     if not note_path.exists():
         return ApplyResult(path=prop.path, ok=False, error="note not found")
     try:

@@ -320,3 +320,78 @@ def test_neighbors_prints_trust_line(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "trust: status: stable" in out
     assert "bundle/policy.md" in out
+
+
+def test_create_note_cli_title_preserves_created_and_env_author(
+    tmp_path, capsys, monkeypatch
+):
+    import yaml
+
+    monkeypatch.setenv("ENO_AGENT_NAME", "Weaver")
+    capsys.readouterr()
+    rc = main(
+        [
+            "--vault",
+            str(tmp_path),
+            "create-note",
+            "Titled.md",
+            "--title",
+            "My Custom Title",
+            "--body",
+            "hello",
+        ]
+    )
+    assert rc == 0
+    raw = (tmp_path / "Titled.md").read_text()
+    fm = yaml.safe_load(raw[4 : raw.index("\n---\n", 4)])
+    assert fm["title"] == "My Custom Title"
+    assert fm["origin"] == "llm"
+    assert "created" in fm
+    assert fm["author"] == "[[Weaver]]"
+
+
+def test_service_mode_without_vault_dir_succeeds(capsys, monkeypatch):
+    from eno.views import Hit
+
+    monkeypatch.delenv("ENO_VAULT_DIR", raising=False)
+    monkeypatch.delenv("ENO_SERVICE_URL", raising=False)
+
+    class _StubBackend:
+        def search(self, q, *, kind="title", limit=20):
+            return [Hit(path="Remote.md", title="Remote Note")]
+
+    seen = {}
+
+    def _fake_make_backend(*, vault=None, service_url=None):
+        seen["vault"] = vault
+        seen["service_url"] = service_url
+        return _StubBackend()
+
+    monkeypatch.setattr("eno.cli.make_backend", _fake_make_backend)
+    rc = main(["--service", "http://127.0.0.1:9999", "search", "foo"])
+    assert rc == 0
+    assert seen == {"vault": None, "service_url": "http://127.0.0.1:9999"}
+    out = capsys.readouterr().out
+    assert "Remote.md" in out
+
+
+def test_service_env_without_vault_dir_and_client_error_clean_exit(capsys, monkeypatch):
+    from eno.client import ClientError
+
+    monkeypatch.delenv("ENO_VAULT_DIR", raising=False)
+    monkeypatch.setenv("ENO_SERVICE_URL", "http://127.0.0.1:9999")
+
+    class _FailingBackend:
+        def search(self, q, *, kind="title", limit=20):
+            raise ClientError("unreachable: [Errno 111] Connection refused")
+
+    monkeypatch.setattr(
+        "eno.cli.make_backend",
+        lambda *, vault=None, service_url=None: _FailingBackend(),
+    )
+    rc = main(["search", "foo"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "error:" in captured.err
+    assert "unreachable" in captured.err
+    assert "Traceback" not in captured.err
