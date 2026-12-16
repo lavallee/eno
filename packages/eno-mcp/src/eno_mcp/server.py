@@ -21,6 +21,7 @@ from eno_mcp.tools import (
     eno_stale,
     eno_stubs,
     eno_tiling,
+    eno_trust,
 )
 
 
@@ -39,6 +40,7 @@ def build_server() -> FastMCP:
     server.tool()(eno_hot)
     server.tool()(eno_tiling)
     server.tool()(eno_hygiene)
+    server.tool()(eno_trust)
     server.tool()(eno_create_note)
     server.tool()(eno_append_to_note)
     server.tool()(eno_health)

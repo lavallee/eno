@@ -43,7 +43,9 @@ def main(report_path: str) -> None:
     truth = OUT / "tiling-truth.jsonl"
     if not truth.exists():
         truth.write_text("")
-    print(f"{n} pairs; truth rows: {sum(1 for _ in open(truth))}")
+    with truth.open() as fh:
+        truth_rows = sum(1 for _ in fh)
+    print(f"{n} pairs; truth rows: {truth_rows}")
 
 
 if __name__ == "__main__":

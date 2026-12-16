@@ -15,6 +15,7 @@ from typing import Any
 from eno.backend import ServiceBackend, make_backend
 from eno.client import ClientError
 from eno.config import index_path, read_only, state_path
+from eno.writes import _default_frontmatter, _resolve_author
 
 _BACKEND_HINT = (
     "set $ENO_SERVICE_URL to a running eno-serve, or $ENO_VAULT_DIR to a vault "
@@ -419,6 +420,32 @@ def eno_hygiene() -> dict[str, Any]:
         return _err(e)
 
 
+def eno_trust() -> dict[str, Any]:
+    """Audit OKF trust and currency signals across the indexed vault.
+
+    Surfaces advisory review candidates for notes carrying OKF trust
+    frontmatter (`stale_after` dates that have passed, `missing_provenance` on
+    load-bearing types like Claim/Finding, or `changed_since_verified` where
+    content postdates the latest verification). On a vault without OKF trust
+    frontmatter, `candidates` is empty.
+
+    POSTURE: advisory signal, never a rejection or truth verdict. Trust policy
+    belongs to the bundle's owner — surface candidates for review, do not
+    enforce or auto-edit.
+
+    Returns:
+        {"counts": {"total", "stale_after", "missing_provenance",
+                    "changed_since_verified"},
+         "candidates": [{"path", "check", "detail"}, ...]};
+        or {"error": "...", "hint": "..."} on backend failure.
+    """
+    try:
+        rep = make_backend().trust_health()
+        return _to_dict(rep)
+    except ClientError as e:
+        return _err(e)
+
+
 def eno_concepts(limit: int = 30) -> dict[str, Any]:
     """List concept candidates — wikilink targets the user has gestured
     at but not yet written. Surfaces emergent themes the user is
@@ -515,17 +542,17 @@ def eno_create_note(
     """
     try:
         backend = make_backend()
+        resolved_author = _resolve_author(author)
         frontmatter = None
         if title is not None:
-            frontmatter = {"title": title, "origin": "llm"}
-            if author:
-                frontmatter["author"] = f"[[{author}]]"
+            frontmatter = _default_frontmatter(author=resolved_author)
+            frontmatter["title"] = title
         result = backend.create_note(
             path,
             body,
             frontmatter=frontmatter,
             overwrite=overwrite,
-            author=author,
+            author=resolved_author,
         )
         return _to_dict(result)
     except ClientError as e:
