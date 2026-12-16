@@ -31,7 +31,7 @@ Host and port come from `$ENO_SERVICE_HOST` / `$ENO_SERVICE_PORT` (defaults
 
 Read (GET):
 
-- `/health` — liveness + configured vault path
+- `/health` — liveness, configured vault path, read-only status, and service version
 - `/search` — notes by title substring, body text, or tag
 - `/note` — frontmatter + headings + excerpt for one note
 - `/neighbors` — backlinks + outbound for one note
@@ -43,6 +43,7 @@ Read (GET):
 - `/frontier` — pages actively reaching outward
 - `/hot` — session-start "what's hot" bundle
 - `/hygiene` — frontmatter contract audit
+- `/trust` — OKF trust-family health audit (stale, unverified, changed-since-verified)
 
 Write / compute (POST):
 
@@ -52,9 +53,13 @@ Write / compute (POST):
 - `/hygiene/propose`, `/hygiene/apply` — audit proposals and applies
 - `/note/create`, `/note/append` — write notes back with provenance
 
-The service is read-first: `POST /index` and the note-write endpoints are the
-mutating exceptions, and every write is human-initiated. Interactive API docs
-are served at `/docs` once it's running.
+The service is read-first: `POST /index`, `POST /hygiene/apply`,
+`POST /note/create`, and `POST /note/append` are the mutating routes, and every
+write is human-initiated. Set `ENO_READ_ONLY=1` to run the service in strict
+read-only mode: all mutating `POST` routes return HTTP `403` without touching
+the vault or index, while `GET` endpoints (including `/health`, which reports
+`"read_only": true`) continue to work normally. Interactive API docs are served
+at `/docs` once it's running.
 
 ## License
 
