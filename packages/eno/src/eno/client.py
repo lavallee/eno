@@ -10,7 +10,10 @@ from typing import Any
 
 def _should_bypass_proxy(url: str) -> bool:
     """Bypass ambient HTTP(S)_PROXY for loopback and RFC 2606 `.invalid` hosts."""
-    host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").lower()
+    try:
+        host = (urllib.parse.urlsplit(url).hostname or "").rstrip(".").lower()
+    except ValueError:
+        return False
     if not host:
         return False
     if host in ("localhost", "invalid") or host.endswith((".localhost", ".invalid")):

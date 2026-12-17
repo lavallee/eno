@@ -274,7 +274,10 @@ def find_semantic_duplicates(
     live = set(titles)
     for stale_path in [p for p in cache if p not in live]:
         cache.pop(stale_path, None)
-    _save_cache(cache_path, model, cache)
+    from .config import read_only
+
+    if not read_only():
+        _save_cache(cache_path, model, cache)
 
     if first_error is not None and not embeddings:
         return TilingReport(
