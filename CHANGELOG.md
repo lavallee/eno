@@ -7,6 +7,20 @@ workspace move in lockstep.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-16
+
+### Security
+- **Vault path confinement:** `hygiene.apply_proposal()` (called by `POST /hygiene/apply`) and `excerpt.excerpt()` now strictly confine paths inside the vault root and reject `..`, absolute paths, escaping symlinks, and `SYSTEM_DIRS` (`.git`, `.obsidian`, `.eno`, `.trash`).
+- **`eno-service` `ENO_READ_ONLY=1` enforcement:** All four mutating `POST` routes (`/index`, `/hygiene/apply`, `/note/create`, `/note/append`) now return HTTP `403` when `ENO_READ_ONLY=1`, and `tiling.find_semantic_duplicates()` skips writing `.eno/tiling-cache.json` in read-only mode.
+
+### Added
+- **MCP `eno_trust` tool (17th tool):** Registered `eno_trust` in `eno-mcp` delegating to `Backend.trust_health()` in both local and service modes.
+- **Health & DevEx:** Added `read_only` and `version` to `eno-service` `GET /health`; added `--version` flag, `llms.txt`, non-goals, and PyPI package metadata; expanded `scripts/check_release_gate.py` to check inter-package `enowiki==` pins and `docs/index.html`.
+
+### Fixed
+- **CLI service mode & provenance:** `eno --service` / `$ENO_SERVICE_URL` no longer requires `$ENO_VAULT_DIR` and handles `ClientError` cleanly without raw tracebacks; `create_note()` (core, CLI, and MCP) preserves `created` and `$ENO_AGENT_NAME` when a partial `frontmatter` / `title` is supplied.
+- **SQLite WAL & loopback proxy resilience:** `open_index()` sets `PRAGMA busy_timeout = 5000` before `PRAGMA journal_mode = WAL` + `PRAGMA synchronous = NORMAL` with `BaseException` cleanup; `EnoClient` bypasses ambient `HTTP_PROXY`/`HTTPS_PROXY` for loopback and `.invalid` hosts (guarding malformed IPv6 URLs); fixed 2 Ruff lint issues in `scripts/`.
+
 ## [0.5.0] — 2026-10-28
 
 ### Added
@@ -210,7 +224,8 @@ First public release.
 - Vault location is configured via `--vault` or `$ENO_VAULT_DIR`; there is no
   default path.
 
-[Unreleased]: https://github.com/lavallee/eno/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/lavallee/eno/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/lavallee/eno/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lavallee/eno/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/lavallee/eno/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/lavallee/eno/compare/v0.2.0...v0.3.0
