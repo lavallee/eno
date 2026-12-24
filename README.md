@@ -197,6 +197,16 @@ version: `uv sync --all-packages`, then `uv run pytest packages/` and
 `uv run ruff check packages/`. Anything that needs a model belongs behind the
 `[llm]` extra with a lazy import, never in the core dependencies.
 
+## Credits
+
+Several of eno's reports follow [claude-obsidian](https://github.com/AgriciDaniel/claude-obsidian) by
+[Agrici Daniel](https://github.com/AgriciDaniel) (MIT). `eno hot` started from its `wiki/hot.md` session-start cache. `eno fold`,
+semantic duplicate detection and the frontier score follow its DragonScale mechanisms: extractive rollups that cite every
+claim, body-content tiling, and boundary-first scoring, whose formula eno uses unchanged. eno works them out from its own
+index, live, and never merges a note by itself.
+
+The ideas are Agrici Daniel's; eno's code is its own.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

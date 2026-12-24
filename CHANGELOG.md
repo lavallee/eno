@@ -7,6 +7,9 @@ workspace move in lockstep.
 
 ## [Unreleased]
 
+### Documentation
+- README has a Credits section naming the projects whose ideas eno uses, and what came from each.
+
 ## [0.6.0] — 2026-12-16
 
 ### Security
