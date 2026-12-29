@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT_RE = re.compile(r'^version\s*=\s*"([^"]+)"', re.M)
 INIT_RE = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 ENOWIKI_PIN_RE = re.compile(r'"enowiki==([^"]+)"')
-DOCS_BADGE_RE = re.compile(r'<span\s+class="mark-sub">\s*/\s*v([^<\s]+)\s*</span>')
+DOCS_BADGE_RE = re.compile(r'<span\s+class="lf-ver">\s*v([^<\s]+)\s*</span>')
 
 SOURCES: list[tuple[str, Path, re.Pattern[str]]] = [
     ("eno/pyproject", ROOT / "packages/eno/pyproject.toml", PYPROJECT_RE),
@@ -31,6 +31,7 @@ SOURCES: list[tuple[str, Path, re.Pattern[str]]] = [
     ("eno-service/enowiki-pin", ROOT / "packages/eno-service/pyproject.toml", ENOWIKI_PIN_RE),
     ("eno-service/__init__", ROOT / "packages/eno-service/src/eno_service/__init__.py", INIT_RE),
     ("docs/index.html", ROOT / "docs/index.html", DOCS_BADGE_RE),
+    ("docs/how-it-works.html", ROOT / "docs/how-it-works.html", DOCS_BADGE_RE),
 ]
 
 

@@ -9,52 +9,65 @@
 <meta property="og:title" content="How eno works">
 <meta property="og:description" content="The eno pipeline, and what it surfaces over a real demo vault — with accessible, vizier-designed charts.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
 <link rel="stylesheet" href="style.css">
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/eno/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/eno/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
-
-<header class="site">
-  <div class="wrap">
-    <a class="logo" href="./">
-      <span class="mark">eno</span>
-      <span class="mark-sub">/ how it works</span>
-    </a>
-    <nav>
-      <a href="./#why">why</a>
-      <a href="#pipeline">pipeline</a>
-      <a href="#surfaces">what it surfaces</a>
-      <a href="#try">try it</a>
-      <a class="gh" href="https://github.com/lavallee/eno" rel="noopener">GitHub</a>
-    </nav>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">eno</span></a> <span class="lf-ver">v0.6.0</span></div>
+    <div class="lf-links">
+      <a href="index.html#install">Quickstart</a>
+      <a href="how-it-works.html" aria-current="page">Guide</a>
+      <a href="https://github.com/lavallee/eno">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
   </div>
 </header>
+<!-- /lf:header -->
 
-<main>
-  <section class="hero">
-    <div class="wrap">
+
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <section class="adm-hero slim">
       <h1>How eno works.</h1>
-      <p class="lede">
+      <p class="adm-lede">
         eno reads a folder of markdown once, indexes its <em>structure</em> —
         frontmatter, wikilinks, tags, headings — into a small SQLite database,
         and answers questions from that index instead of re-reading files. Below:
         the pipeline, then what it surfaces, shown over a real
         <a href="#try">demo vault</a> you can run yourself.
       </p>
-    </div>
-  </section>
+    </section>
+  </div>
+</div>
 
-  <section id="pipeline" class="section">
-    <div class="wrap">
+<main class="adm-main">
+
+  <section id="pipeline" class="adm-section">
+    <div class="adm-wrap">
       <h2>One index, many surfaces</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         Everything downstream reads the index, never the whole vault. Queries
         return paths and ~1&nbsp;KB excerpts; the only time a full note is read
         is when you explicitly ask for one. That's what keeps it cheap enough to
         put behind an agent.
       </p>
 
-<div class="pipeline">   your vault/                       <span class="c">eno never loads whole notes into a prompt —</span>
+<div class="pipeline">   your vault/                      <span class="c">eno never loads whole notes into a prompt —</span>
    ├─ 2 Projects/…                  <span class="c">it indexes structure and returns excerpts.</span>
    ├─ 2 Research Areas/…
    └─ z Daily Notes/…
@@ -62,7 +75,7 @@
         │   <b>eno index</b>   <span class="c">parse frontmatter · wikilinks · tags · headings</span>
         ▼
    ┌───────────────────┐
-   │   <b>.eno/index.db</b>    │   <span class="c">SQLite — the queryable surface</span>
+   │   <b>.eno/index.db</b>   │   <span class="c">SQLite — the queryable surface</span>
    └───────────────────┘
         │
    ┌────┴────────────┬─────────────────┬────────────────────┐
@@ -76,7 +89,7 @@
         ▼
  <b>SURFACES</b>   eno <span class="c">(CLI)</span> · eno-mcp <span class="c">(agents)</span> · eno-service <span class="c">(HTTP)</span> · eno-plugin <span class="c">(Obsidian)</span></div>
 
-      <p class="section-lede">
+      <p class="adm-section-lead">
         Gardening output is written <em>back into the vault</em> as notes under
         <code>9 Vault Health/</code> — wikilinkable and graph-visible, so the
         vault stays its own dashboard. eno suggests; it never auto-merges or
@@ -85,10 +98,10 @@
     </div>
   </section>
 
-  <section id="surfaces" class="section section-alt">
-    <div class="wrap">
+  <section id="surfaces" class="adm-section">
+    <div class="adm-wrap">
       <h2>What it surfaces</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         These four views come straight from running eno over the shipped
         <a href="#try">demo vault</a> — no LLM required. The chart forms and
         colours were chosen with
@@ -98,7 +111,7 @@
       </p>
 
       <div class="chart">
-        <div class="chart-head">Orphans by size — buried research</div>
+        <h3 class="chart-head">Orphans by size — buried research</h3>
         <div class="bars">
           <div class="bar-row">
             <div class="bar-label" title="The Forgetting Curve and Memory Consolidation">The Forgetting Curve</div>
@@ -122,14 +135,14 @@
       </div>
 
       <div class="chart">
-        <div class="chart-head">Unresolved wikilinks — groundwork vs. bugs</div>
+        <h3 class="chart-head">Unresolved wikilinks — groundwork vs. bugs</h3>
         <div class="divided">
-          <div class="seg" style="width:88.5%;background:var(--accent)">23 incipient</div>
-          <div class="seg" style="width:11.5%;background:var(--warn)">3 drift</div>
+          <div class="seg" style="width:88.5%;background:var(--chart-1)">23 incipient</div>
+          <div class="seg" style="width:11.5%;background:var(--chart-3)">3 drift</div>
         </div>
         <div class="legend">
-          <span><span class="swatch" style="background:var(--accent)"></span> incipient — deliberate groundwork for not-yet-written notes (<em>not</em> bugs)</span>
-          <span><span class="swatch" style="background:var(--warn)"></span> drift — links that <em>almost</em> resolve (<code>[[Systems&nbsp;&nbsp;Thinking]]</code>) — the real bugs</span>
+          <span><span class="swatch" style="background:var(--chart-1)"></span> incipient — deliberate groundwork for not-yet-written notes (<em>not</em> bugs)</span>
+          <span><span class="swatch" style="background:var(--chart-3)"></span> drift — links that <em>almost</em> resolve (<code>[[Systems&nbsp;&nbsp;Thinking]]</code>) — the real bugs</span>
         </div>
         <p class="chart-note">
           A raw "broken links" count would flag all 26 as errors. eno separates the
@@ -140,14 +153,14 @@
       </div>
 
       <div class="chart">
-        <div class="chart-head">Frontmatter hygiene — coverage</div>
+        <h3 class="chart-head">Frontmatter hygiene — coverage</h3>
         <div class="divided">
-          <div class="seg" style="width:76.9%;background:var(--accent-2)">20 complete</div>
-          <div class="seg" style="width:23.1%;background:var(--fg-dim);color:#ffffff">6 missing</div>
+          <div class="seg" style="width:76.9%;background:var(--chart-2)">20 complete</div>
+          <div class="seg" style="width:23.1%;background:var(--chart-4)">6 missing</div>
         </div>
         <div class="legend">
-          <span><span class="swatch" style="background:var(--accent-2)"></span> complete — has <code>origin</code> + <code>stage</code></span>
-          <span><span class="swatch" style="background:var(--fg-dim)"></span> missing a required field — incomplete, not an error</span>
+          <span><span class="swatch" style="background:var(--chart-2)"></span> complete — has <code>origin</code> + <code>stage</code></span>
+          <span><span class="swatch" style="background:var(--chart-4)"></span> missing a required field — incomplete, not an error</span>
         </div>
         <p class="chart-note">
           77% of the vault has complete frontmatter. eno tells you exactly which
@@ -158,19 +171,19 @@
       </div>
 
       <div class="chart">
-        <div class="chart-head">Frontier — threads reaching outward</div>
+        <h3 class="chart-head">Frontier — threads reaching outward</h3>
         <div class="bars">
           <div class="bar-row">
             <div class="bar-label" title="Map of Content - Learning">Map of Content — Learning</div>
-            <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent-2)"><span class="bar-val">11.76</span></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--chart-2)"><span class="bar-val">11.76</span></div></div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="Building a Research Workflow">Building a Research Workflow</div>
-            <div class="bar-track"><div class="bar-fill" style="width:67.0%;background:var(--accent-2)"><span class="bar-val">7.88</span></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:67.0%;background:var(--chart-2)"><span class="bar-val">7.88</span></div></div>
           </div>
           <div class="bar-row">
             <div class="bar-label" title="Learning in Public">Learning in Public</div>
-            <div class="bar-track"><div class="bar-fill" style="width:27.8%;background:var(--accent-2)"><span class="bar-val">3.27</span></div></div>
+            <div class="bar-track"><div class="bar-fill" style="width:27.8%;background:var(--chart-2)"><span class="bar-val">3.27</span></div></div>
           </div>
         </div>
         <p class="chart-note">
@@ -185,10 +198,10 @@
     </div>
   </section>
 
-  <section id="try" class="section">
-    <div class="wrap">
+  <section id="try" class="adm-section">
+    <div class="adm-wrap">
       <h2>Try it in two minutes</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         The repo ships a small synthetic vault at
         <a href="https://github.com/lavallee/eno/tree/main/examples/demo-vault"><code>examples/demo-vault</code></a>
         so you can reproduce everything above without pointing eno at your own
@@ -201,7 +214,7 @@
 <span class="prompt">$</span> eno --vault eno/examples/demo-vault hygiene
 <span class="prompt">$</span> eno --vault eno/examples/demo-vault orphans</pre>
 
-      <p class="section-lede">
+      <p class="adm-section-lead">
         Then point it at your own vault: <code>export ENO_VAULT_DIR=~/vault</code>
         and drop the <code>--vault</code> flag. See the
         <a href="https://github.com/lavallee/eno#readme">README</a> for the full
@@ -212,16 +225,24 @@
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p>
-      eno · <a href="./">home</a> ·
-      <a href="https://github.com/lavallee/eno" rel="noopener">source</a> ·
-      <a href="https://github.com/lavallee/eno/blob/main/CHANGELOG.md">changelog</a>
-    </p>
-    <p class="tiny">Charts designed with <a href="https://github.com/lavallee/vizier">vizier</a> — accessible by construction.</p>
-  </div>
-</footer>
 
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/eno">Source</a><a href="https://pypi.org/project/enowiki/">PyPI</a><a href="https://github.com/lavallee/eno/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/eno/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/eno/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/" aria-current="page">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>eno is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>

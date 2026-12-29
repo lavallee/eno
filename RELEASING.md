@@ -36,7 +36,8 @@ Crossing that boundary requires an explicit maintainer decision.
 2. Bump the version everywhere above, in lockstep.
 3. Move `CHANGELOG.md` `[Unreleased]` entries under a new dated `## [X.Y.Z]`
    heading; update the compare/tag links at the bottom.
-4. Update the version badge and any new capability on `docs/index.html`.
+4. Update the version badge (`<span class="lf-ver">`) on `docs/index.html` and
+   `docs/how-it-works.html`, and any new capability on `docs/index.html`.
 5. Commit a clean `chore(release): X.Y.Z`.
 6. `git tag -a vX.Y.Z -m "vX.Y.Z"` → push `main` and the tag.
 7. `gh release create vX.Y.Z` with focused notes and a compare link.

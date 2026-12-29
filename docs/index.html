@@ -9,64 +9,92 @@
 <meta property="og:title" content="eno">
 <meta property="og:description" content="Structural intelligence and gardening for your Obsidian vault. Excerpt-first retrieval, hygiene, and MCP for coding agents. Light core, no LLM dependency.">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
 <link rel="stylesheet" href="style.css">
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/eno/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/eno/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
-
-<header class="site">
-  <div class="wrap">
-    <a class="logo" href="./">
-      <span class="mark">eno</span>
-      <span class="mark-sub">/ v0.6.0</span>
-    </a>
-    <nav>
-      <a href="#why">why</a>
-      <a href="how-it-works.html">how it works</a>
-      <a href="#install">install</a>
-      <a href="#mcp">mcp</a>
-      <a class="gh" href="https://github.com/lavallee/eno" rel="noopener">GitHub</a>
-    </nav>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">eno</span></a> <span class="lf-ver">v0.6.0</span></div>
+    <div class="lf-links">
+      <a href="index.html#install">Quickstart</a>
+      <a href="how-it-works.html">Guide</a>
+      <a href="https://github.com/lavallee/eno">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
   </div>
 </header>
+<!-- /lf:header -->
 
-<main>
-  <section class="hero">
-    <div class="wrap">
-      <h1>Structural intelligence<br>for your Obsidian<br>vault.</h1>
-      <p class="lede">
-        A markdown vault grows into a pile. eno indexes it into a
-        queryable surface, gardens the orphans and stubs and drift, and
-        exposes it — to you on the command line, to coding agents over
-        MCP, to sibling tools over HTTP. Light core, no LLM dependency,
-        no phone-home.
+
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <section class="adm-hero">
+      <h1>Structural intelligence for your Obsidian vault.</h1>
+      <p class="adm-lede">
+        eno indexes a markdown vault into a queryable surface, gardens the
+        orphans and stubs and drift, and exposes it on the command line, to
+        coding agents over MCP, and to sibling tools over HTTP.
       </p>
 
-<pre class="code"><span class="prompt">$</span> pip install enowiki
-<span class="prompt">$</span> export ENO_VAULT_DIR=~/vault
-<span class="prompt">$</span> eno index
-<span class="prompt">$</span> eno hygiene
-<span class="c">→ 34 orphans · 12 stubs · 8 stale · 3 broken links · 2 drift candidates</span></pre>
-
-      <div class="hero-cta">
-        <a class="btn" href="#install">Get started</a>
-        <a class="btn btn-ghost" href="https://github.com/lavallee/eno" rel="noopener">Read the code</a>
+      <div class="adm-cta-row">
+        <div class="adm-cmdbar"><code><span class="adm-prompt" aria-hidden="true">$ </span><span data-cmd>pip install enowiki</span></code><button type="button" class="adm-copy-btn">Copy</button></div>
+        <a class="adm-btn-primary" href="#install">Get started</a>
+        <a class="adm-btn-ghost" href="how-it-works.html">See how it works</a>
       </div>
-    </div>
-  </section>
 
-  <section id="why" class="section">
-    <div class="wrap">
+      <div class="adm-panel" role="group" aria-label="eno output over the demo vault">
+        <div class="adm-panel-bar">
+          <code>eno --vault examples/demo-vault</code>
+          <span class="adm-panel-meta">Real output, over the demo vault in the repo</span>
+        </div>
+        <div class="adm-panel-body">
+<pre><span class="prompt">$</span> eno --vault examples/demo-vault index
+indexed 26 of 26 notes (0 unchanged, 0 deleted) — 47 links resolved, 26 broken in 2.36s
+
+<span class="prompt">$</span> eno --vault examples/demo-vault hygiene
+hygiene: 6 of 26 notes have issues
+  missing origin: 4
+  missing stage: 5
+
+<span class="prompt">$</span> eno --vault examples/demo-vault orphans
+  2 Research Areas/The Forgetting Curve and Memory Consolidation.md  [The Forgetting Curve and Memory Consolidation]  (852 words)
+  2 Research Areas/Information Foraging Theory.md  [Information Foraging Theory]  (582 words)
+  2 Research Areas/Attention Residue and Context Switching.md  [Attention Residue and Context Switching]  (445 words)
+  <span class="c">… 4 more</span></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<main class="adm-main">
+
+  <section id="why" class="adm-section">
+    <div class="adm-wrap">
       <h2>Why eno</h2>
-      <p class="section-lede">
-        Every "what does my vault know about X?" costs a full-text grep
+      <p class="adm-section-lead">
+        A markdown vault grows into a pile. Every "what does my vault know about X?" costs a full-text grep
         plus a fat LLM read. Every tool that wants the vault as memory
         pays that tax. eno is the structural layer that makes markdown
         behave like a real knowledge store.
       </p>
 
-      <div class="row-list">
-        <div class="row">
+      <ul class="adm-rows">
+        <li class="adm-row">
           <h3>Token-efficient by construction</h3>
           <p>
             Index queries return paths and small excerpts, never whole
@@ -74,8 +102,8 @@
             index, then targeted reads. Nothing loads your entire vault
             into a prompt.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>One surface, many local notebooks</h3>
           <p>
             A Flip registry can bound one index to the canonical notebooks
@@ -83,8 +111,8 @@
             vault alongside them. Full-text search returns the owning bundle;
             worktree copies are shadowed, not read twice.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>The vault is its own dashboard</h3>
           <p>
             Gardening reports are written back into the vault as notes
@@ -92,8 +120,8 @@
             graph-visible, and indexable by eno itself. No bespoke UI for
             things markdown already shows well.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Drift, not broken links</h3>
           <p>
             A <code>[[Some Concept]]</code> written before its note
@@ -102,8 +130,8 @@
             (em-dash vs hyphen, casing, trailing punctuation) and
             silently doesn't. eno separates the two.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Resurface, don't enforce</h3>
           <p>
             eno surfaces the forgotten and suggests — it never
@@ -111,8 +139,8 @@
             structural change keeps a human in the loop. Orphans aren't
             bugs; they're forgotten gold.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Local-first, no beacon</h3>
           <p>
             The core has no network dependency at all. The optional LLM
@@ -121,33 +149,33 @@
             local-first (ollama) by default — vault prose never has to
             leave your machine.
           </p>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section id="install" class="section section-alt">
-    <div class="wrap">
+  <section id="install" class="adm-section">
+    <div class="adm-wrap">
       <h2>Install</h2>
 
-<pre class="code"><span class="c"># structural core + `eno` CLI — no LLM dependency:</span>
-<span class="c"># (PyPI package is `enowiki`; the command is `eno`)</span>
-<span class="prompt">$</span> pip install enowiki
+      <ol class="cmds">
+        <li><p>The structural core and the <code>eno</code> command, with no LLM dependency. The PyPI package is <code>enowiki</code>.</p><div class="adm-cmdbar"><code><span class="adm-prompt" aria-hidden="true">$ </span><span data-cmd>pip install enowiki</span></code><button type="button" class="adm-copy-btn">Copy</button></div></li>
+        <li><p>The MCP server for coding agents, and the HTTP service.</p><div class="adm-cmdbar"><code><span class="adm-prompt" aria-hidden="true">$ </span><span data-cmd>pip install eno-mcp eno-service</span></code><button type="button" class="adm-copy-btn">Copy</button></div></li>
+        <li><p>Local-first distillation and semantic dedup (fold, tiling).</p><div class="adm-cmdbar"><code><span class="adm-prompt" aria-hidden="true">$ </span><span data-cmd>pip install enowiki[llm]</span></code><button type="button" class="adm-copy-btn">Copy</button></div></li>
+      </ol>
 
-<span class="c"># MCP server for coding agents, and the HTTP service:</span>
-<span class="prompt">$</span> pip install eno-mcp eno-service
-
-<span class="c"># + local-first distillation & semantic dedup (fold, tiling):</span>
-<span class="prompt">$</span> pip install enowiki[llm]</pre>
-
-      <p class="section-lede">
+      <p class="adm-section-lead">
         Python 3.12+. Point eno at your vault with <code>--vault PATH</code>
         or <code>$ENO_VAULT_DIR</code> — there is no default, because a
         tool that operates on your notes should never guess which
         directory that is.
       </p>
 
-      <h3 class="sub">Retrieve, excerpt-first</h3>
+<pre class="code"><span class="prompt">$</span> export ENO_VAULT_DIR=~/vault
+<span class="prompt">$</span> eno index
+<span class="prompt">$</span> eno hygiene</pre>
+
+      <h3>Retrieve, excerpt-first</h3>
 
 <pre class="code"><span class="prompt">$</span> eno search <span class="str">"mechanism design"</span>
 <span class="prompt">$</span> eno search <span class="str">"mechanism design"</span> --kind text
@@ -156,17 +184,17 @@
     </div>
   </section>
 
-  <section id="mcp" class="section">
-    <div class="wrap">
+  <section id="mcp" class="adm-section">
+    <div class="adm-wrap">
       <h2>MCP for your coding agent</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         A stdio server gives any MCP client — Claude Code, Cursor,
         Windsurf — a structural view of the vault. The intelligence is
         the <em>calling</em> agent; eno needs no model of its own here.
       </p>
 
-      <div class="row-list">
-        <div class="row">
+      <ul class="adm-rows">
+        <li class="adm-row">
           <h3>Retrieval &amp; health tools</h3>
           <p>
             <code>eno_search</code>, <code>eno_note</code>,
@@ -178,8 +206,8 @@
             <code>eno_health</code>. Your agent grounds its answers in
             what you've actually written, cheaply.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>Write back with provenance</h3>
           <p>
             <code>eno_create_note</code> and
@@ -187,15 +215,15 @@
             into the vault, carrying an <code>author</code> so
             machine-written pages stay distinguishable from yours.
           </p>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section id="llm" class="section section-alt">
-    <div class="wrap">
+  <section id="llm" class="adm-section">
+    <div class="adm-wrap">
       <h2>fold &amp; tiling — the LLM extra</h2>
-      <p class="section-lede">
+      <p class="adm-section-lead">
         <code>pip install enowiki[llm]</code> adds two local-first
         intelligence features. Both route through
         <a href="https://github.com/lavallee/somm">somm</a>; eno itself
@@ -203,8 +231,8 @@
         without the extra returns a clean install hint, not a crash.
       </p>
 
-      <div class="row-list">
-        <div class="row">
+      <ul class="adm-rows">
+        <li class="adm-row">
           <h3>eno fold — cited distillation</h3>
           <p>
             Distills a date range or a topic (by wikilink, folder, or
@@ -213,8 +241,8 @@
             with a count-check that flags any numeric claim or citation
             date not present in the sources.
           </p>
-        </div>
-        <div class="row">
+        </li>
+        <li class="adm-row">
           <h3>eno tiling — semantic dedup</h3>
           <p>
             Finds notes that say the same thing in different words, in
@@ -222,22 +250,41 @@
             auto-merge. Complements title-based duplicate detection with
             a body-content similarity axis.
           </p>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p>
-      eno · <a href="https://github.com/lavallee/eno" rel="noopener">source</a> ·
-      <a href="https://github.com/lavallee/eno/blob/main/LICENSE">MIT license</a> ·
-      <a href="https://github.com/lavallee/eno/blob/main/CHANGELOG.md">changelog</a>
-    </p>
-    <p class="tiny">Your vault, queryable. Local-first. No beacon, no cloud, no lock-in.</p>
-  </div>
-</footer>
 
+<script>
+document.querySelectorAll('.adm-copy-btn').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var text = b.parentNode.querySelector('[data-cmd]').textContent
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = 'Copied'; b.dataset.copied = 'true'
+      setTimeout(function () { b.textContent = 'Copy'; delete b.dataset.copied }, 1500)
+    })
+  })
+})
+</script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/eno">Source</a><a href="https://pypi.org/project/enowiki/">PyPI</a><a href="https://github.com/lavallee/eno/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/eno/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/eno/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/">artoo</a></li><li><a href="https://lavallee.github.io/vizier/">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/" aria-current="page">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>eno is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>
